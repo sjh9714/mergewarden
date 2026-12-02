@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/sjh9714/mergewarden?label=release)](https://github.com/sjh9714/mergewarden/releases)
 [![CI](https://github.com/sjh9714/mergewarden/actions/workflows/ci.yml/badge.svg)](https://github.com/sjh9714/mergewarden/actions/workflows/ci.yml)
-[![MergeWarden](https://github.com/sjh9714/mergewarden/actions/workflows/mergewarden.yml/badge.svg)](https://github.com/sjh9714/mergewarden/actions/workflows/mergewarden.yml)
+[![Deploy Web](https://github.com/sjh9714/mergewarden/actions/workflows/pages.yml/badge.svg)](https://github.com/sjh9714/mergewarden/actions/workflows/pages.yml)
 [![GitHub Stars](https://img.shields.io/github/stars/sjh9714/mergewarden?style=flat)](https://github.com/sjh9714/mergewarden/stargazers)
 [![License](https://img.shields.io/github/license/sjh9714/mergewarden)](LICENSE)
 
