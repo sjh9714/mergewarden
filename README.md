@@ -3,31 +3,22 @@
 [![Release](https://img.shields.io/github/v/release/sjh9714/mergewarden?label=release)](https://github.com/sjh9714/mergewarden/releases)
 [![CI](https://github.com/sjh9714/mergewarden/actions/workflows/ci.yml/badge.svg)](https://github.com/sjh9714/mergewarden/actions/workflows/ci.yml)
 [![MergeWarden](https://github.com/sjh9714/mergewarden/actions/workflows/mergewarden.yml/badge.svg)](https://github.com/sjh9714/mergewarden/actions/workflows/mergewarden.yml)
+[![GitHub Stars](https://img.shields.io/github/stars/sjh9714/mergewarden?style=flat)](https://github.com/sjh9714/mergewarden/stargazers)
 [![License](https://img.shields.io/github/license/sjh9714/mergewarden)](LICENSE)
 
-See which pull requests need context before code review.
+**Deterministic PR review queue and security-boundary checker for GitHub maintainers.**
 
-Paste a public GitHub repository. MergeWarden surfaces missing issue links,
-thin descriptions, skipped templates, and oversized changes. No login. No AI.
+Paste any public GitHub repository or pull request. MergeWarden surfaces missing review context, workflow privilege escalations, agent control-plane edits, prompt-injection paths, and package install scripts. No checkout. No login. No AI.
 
-This is an experimental tool. Review-time savings and repeat maintainer use
-have not been demonstrated. Product expansion is on hold; see the
-[roadmap and evidence limits](docs/roadmap.md).
+[**Try Live Web App ↗**](https://sjh9714.github.io/mergewarden/) · [Getting Started](docs/getting-started.md) · [Documentation](docs/README.md) · [简体中文](README.zh-CN.md)
+
+![MergeWarden public review queue](docs/assets/hero-queue.png)
 
 ## Review a public repository
 
-[**Open the public review queue**](https://sjh9714.github.io/mergewarden/)
+Open [**sjh9714.github.io/mergewarden**](https://sjh9714.github.io/mergewarden/) and paste `owner/repository` or a full GitHub repository URL.
 
-The [getting started guide](docs/getting-started.md) explains queue states,
-detailed PR results, and the Action install path.
-
-Paste `owner/repository` or a full GitHub repository URL. The browser reads the
-latest thirty open pull request summaries, removes trusted repository roles,
-base repository branches, and known maintenance automation, then loads details
-for at most ten external pull requests.
-
-Rows are ordered by deterministic facts a maintainer would otherwise check
-before reading code.
+The browser reads the latest 30 open pull request summaries, excludes trusted repository roles, base-repository branches, and known maintenance automation, then loads details for up to 10 external pull requests. Rows are ordered by deterministic facts a maintainer checks before reading code:
 
 | Fact             | What it means                                                                 |
 | ---------------- | ----------------------------------------------------------------------------- |
@@ -36,15 +27,9 @@ before reading code.
 | Template unused  | The repository has a visible PR template structure that the body did not keep |
 | Oversized        | The change exceeds 50 files or 1,500 changed lines                            |
 
-First contribution is shown as context and never used as a score. MergeWarden
-does not call a contribution spam, low quality, or AI generated. It never
-closes, labels, scores, or comments on a pull request.
+First contribution is shown purely as context and never used as a score. MergeWarden never labels a contribution as spam, low quality, or AI generated, and never auto-closes, labels, scores, or comments on a pull request.
 
-The queue uses public metadata and the base branch pull request template. It
-does not fetch changed file contents, execute code, use a backend, or store the
-target.
-
-For a larger authenticated queue, use the CLI.
+For a larger authenticated queue without cloning, use the CLI:
 
 ```bash
 GH_TOKEN=... npx --yes mergewarden@0.10.4 triage owner/repository
@@ -52,10 +37,7 @@ GH_TOKEN=... npx --yes mergewarden@0.10.4 triage owner/repository
 
 ## Run the detailed PR risk scan
 
-The same page accepts a full pull request URL or `owner/repository#number`.
-Every queue row links to this detailed scan.
-
-The detailed scan checks four security boundaries.
+Every queue row links directly to the detailed scan, or you can paste any pull request URL or `owner/repository#number` on the same page. It evaluates four deterministic security boundaries:
 
 | Check                   | What deserves review                                                                             |
 | ----------------------- | ------------------------------------------------------------------------------------------------ |
@@ -64,21 +46,21 @@ The detailed scan checks four security boundaries.
 | Untrusted prompt inputs | Pull request text reaches an agent prompt in a workflow                                          |
 | Install scripts         | A package manifest adds or changes install-time lifecycle code                                   |
 
-The [configuration reference](docs/configuration.md) lists every deterministic
-rule and severity.
+![MergeWarden detailed PR risk scan](docs/assets/scan-preview.png)
 
-Run the same scan from a terminal without cloning the target repository.
+Run the same scan from a terminal without cloning the target repository:
 
 ```bash
 npx --yes mergewarden@0.10.4 scan https://github.com/owner/repository/pull/123
 ```
 
+See the [configuration reference](docs/configuration.md) for every deterministic rule and severity option.
+
 ## Add the Action
 
-The Action automates the detailed PR risk check. It does not order the review
-queue.
+The Action automates the detailed PR risk scan on incoming pull requests. It does not reorder the review queue.
 
-Create `.github/workflows/mergewarden.yml`.
+Create `.github/workflows/mergewarden.yml`:
 
 ```yaml
 name: MergeWarden PR Risk Check
@@ -99,12 +81,9 @@ jobs:
           comment: auto
 ```
 
-`comment: auto` stays quiet when there is nothing actionable and updates one
-comment when a finding needs attention. Existing Action defaults are unchanged.
+`comment: auto` stays quiet when there is nothing actionable and updates one comment when a finding deserves review. Existing Action defaults are unchanged.
 
-For an immutable install, pin the release commit.
-
-MergeWarden does not publish or recommend a mutable `v0` tag.
+For an immutable install, pin the release commit SHA directly. MergeWarden does not publish or recommend a mutable `v0` tag.
 
 ```yaml
 - uses: sjh9714/mergewarden@d63b4fc8c09c540375f039ecd30d2fce56abf31f
@@ -112,30 +91,33 @@ MergeWarden does not publish or recommend a mutable `v0` tag.
 
 ## Safety boundaries
 
-- The web app talks directly to the public GitHub API and has no telemetry.
-- The queue reads metadata and templates at each PR's exact base commit. The detailed scan reads
-  only the files required by deterministic rules.
-- No checkout. MergeWarden does not execute pull-request code in the web app or
-  Action.
-- Policy comes from the exact base commit, never the untrusted PR head.
-- Analysis never calls a language model.
-- Incomplete evidence is reported as incomplete and never presented as a pass.
-- Browser sample limits are explicit: reaching 30 summaries or leaving external
-  PRs beyond the ten-detail limit does not produce a complete queue.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/trust-boundary-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/trust-boundary-light.png" />
+  <img alt="MergeWarden zero-checkout trust boundary and data isolation flow" src="docs/assets/trust-boundary-light.png" />
+</picture>
 
-Read the [security model](docs/security-model.md) and
-[evidence model](docs/evidence-model.md) for the full trust boundary.
+- **Direct browser access, zero telemetry**: The web app talks directly to the public GitHub API with no backend and stores nothing.
+- **Minimal read-only fetches**: The queue reads metadata and templates at each PR's exact base commit. The detailed scan reads only the files required by deterministic rules.
+- **No checkout**: MergeWarden does not execute pull-request code in the web app, CLI, or Action.
+- **Anti-tamper policy loading**: Policy comes from the exact base commit, never the untrusted PR head.
+- **Deterministic, zero LLM**: Analysis never calls a language model. Same PR produces identical findings.
+- **Explicit incomplete evidence**: Missing files, rate limits, or browser sample caps (30 summaries / 10 external PR details) are reported as incomplete and never presented as a pass.
+
+Read the [security model](docs/security-model.md) and [evidence model](docs/evidence-model.md) for the full trust boundary.
 
 ## Evidence and advanced interfaces
 
-[Does triage help?](docs/study/does-triage-help.md) records the existing queue
-measurement and its main limit. It measured whether rows discriminate, not
-whether maintainers save time. The current web queue remains a product
-experiment until maintainers confirm that value.
+| Surface       | Purpose                                                              | Reference                                                                               |
+| ------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Web App       | Zero-login public review queue & interactive PR risk scan            | [Live App ↗](https://sjh9714.github.io/mergewarden/) · [Guide](docs/getting-started.md) |
+| CLI           | Authenticated `triage` queues and terminal `scan` without cloning    | [CLI Reference](docs/cli.md) · [Triage CLI](docs/triage.md)                             |
+| GitHub Action | Automated PR security-boundary check with quiet `comment: auto` mode | [Action Reference](docs/action-reference.md) · [Config](docs/configuration.md)          |
+| MCP Server    | Pre-PR `check_change_scope` verification for local coding agents     | [`packages/mcp/README.md`](packages/mcp/README.md)                                      |
 
-The [documentation index](docs/README.md) includes configuration, Action and
-CLI references, coding-tool integrations, reproducible studies, and the
-[MCP server](packages/mcp/README.md).
+- **Experimental status**: Review-time savings and repeat maintainer use have not yet been demonstrated. Product expansion is on hold; see the [roadmap and evidence limits](docs/roadmap.md).
+- **Queue measurement**: [Does triage help?](docs/study/does-triage-help.md) records the existing queue study and its main limit (it measured row discrimination, not whether maintainers save time).
+- **Full documentation**: Explore the [documentation index](docs/README.md) for coding-tool integrations (`Claude Code`, `Copilot`, `Codex`, `Cursor`), rule references, and reproducible studies.
 
 ## Contributing
 
@@ -148,10 +130,7 @@ pnpm lint
 pnpm format:check
 ```
 
-Every new rule needs a passing fixture, a failing fixture, and a report
-snapshot. See the [contribution guide](CONTRIBUTING.md).
-
-[简体中文](README.zh-CN.md)
+Every new rule needs a passing fixture, a failing fixture, and a report snapshot. See the [contribution guide](CONTRIBUTING.md).
 
 ## License
 
