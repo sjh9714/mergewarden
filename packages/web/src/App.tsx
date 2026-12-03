@@ -53,46 +53,73 @@ function FindingCard({ finding }: { finding: Finding }) {
 function ExampleQueue() {
   return (
     <section className="result-shell example" aria-labelledby="example-title">
-      <div className="result-kicker">Example review queue</div>
-      <h2 id="example-title">3 external pull requests read</h2>
-      <p className="result-context">framework/runtime</p>
+      <div className="box-header">
+        <div className="box-header-main">
+          <h2 id="example-title">3 external pull requests read</h2>
+          <span className="result-kicker">Example review queue</span>
+        </div>
+        <p className="result-context">framework/runtime</p>
+      </div>
       <div className="queue-rows example-queue">
         <article className="queue-row">
-          <div className="queue-row-heading">
-            <span className="queue-number">#184</span>
-            <h3>Split Linux packaging changes</h3>
+          <div className="queue-row-top">
+            <div className="queue-row-heading">
+              <span className="queue-number">#184</span>
+              <h3>Split Linux packaging changes</h3>
+            </div>
+            <div className="queue-notes">
+              <span>no linked issue</span>
+              <span>oversized</span>
+            </div>
           </div>
-          <p className="queue-meta">
-            @mira-builds <span>First contribution</span>
-          </p>
-          <div className="queue-notes">
-            <span>no linked issue</span>
-            <span>oversized</span>
-          </div>
-        </article>
-        <article className="queue-row">
-          <div className="queue-row-heading">
-            <span className="queue-number">#191</span>
-            <h3>Document renderer cache behavior</h3>
-          </div>
-          <p className="queue-meta">@oakbyte</p>
-          <div className="queue-notes">
-            <span>thin description</span>
-            <span>template unused</span>
+          <div className="queue-row-sub">
+            <div className="queue-sub-left">
+              <p className="queue-meta">
+                @mira-builds <span>First contribution</span>
+              </p>
+              <p className="queue-metrics">42 files · 1,280 lines</p>
+            </div>
           </div>
         </article>
         <article className="queue-row">
-          <div className="queue-row-heading">
-            <span className="queue-number">#176</span>
-            <h3>Correct Windows path normalization</h3>
+          <div className="queue-row-top">
+            <div className="queue-row-heading">
+              <span className="queue-number">#191</span>
+              <h3>Document renderer cache behavior</h3>
+            </div>
+            <div className="queue-notes">
+              <span>thin description</span>
+              <span>template unused</span>
+            </div>
           </div>
-          <p className="queue-meta">@postcard-labs</p>
-          <div className="queue-notes">
-            <span className="queue-note-clear">No missing context found</span>
+          <div className="queue-row-sub">
+            <div className="queue-sub-left">
+              <p className="queue-meta">@oakbyte</p>
+              <p className="queue-metrics">4 files · 96 lines</p>
+            </div>
+          </div>
+        </article>
+        <article className="queue-row">
+          <div className="queue-row-top">
+            <div className="queue-row-heading">
+              <span className="queue-number">#176</span>
+              <h3>Correct Windows path normalization</h3>
+            </div>
+            <div className="queue-notes">
+              <span className="queue-note-clear">No missing context found</span>
+            </div>
+          </div>
+          <div className="queue-row-sub">
+            <div className="queue-sub-left">
+              <p className="queue-meta">@postcard-labs</p>
+              <p className="queue-metrics">3 files · 54 lines</p>
+            </div>
           </div>
         </article>
       </div>
-      <p className="example-note">Facts order the queue. They do not score the contributor.</p>
+      <div className="box-footer">
+        <p className="example-note">Facts order the queue. They do not score the contributor.</p>
+      </div>
     </section>
   );
 }
@@ -100,19 +127,21 @@ function ExampleQueue() {
 function LoadingResult({ targetKind }: { targetKind: PublicTargetKind }) {
   return (
     <section className="result-shell" aria-live="polite" aria-busy="true">
-      <span className="sr-only">
-        {targetKind === "repository" ? "Loading the review queue" : "Scanning the pull request"}
-      </span>
-      <div className="skeleton skeleton-short" />
-      <div className="skeleton skeleton-title" />
-      <div className="skeleton-card">
-        <div className="skeleton skeleton-chip" />
-        <div className="skeleton skeleton-line" />
-        <div className="skeleton skeleton-line skeleton-wide" />
-        <div className="skeleton skeleton-line" />
-      </div>
-      <div className="skeleton-card skeleton-card-short">
-        <div className="skeleton skeleton-line skeleton-wide" />
+      <div className="box-body">
+        <span className="sr-only">
+          {targetKind === "repository" ? "Loading the review queue" : "Scanning the pull request"}
+        </span>
+        <div className="skeleton skeleton-short" />
+        <div className="skeleton skeleton-title" />
+        <div className="skeleton-card">
+          <div className="skeleton skeleton-chip" />
+          <div className="skeleton skeleton-line" />
+          <div className="skeleton skeleton-line skeleton-wide" />
+          <div className="skeleton skeleton-line" />
+        </div>
+        <div className="skeleton-card skeleton-card-short">
+          <div className="skeleton skeleton-line skeleton-wide" />
+        </div>
       </div>
     </section>
   );
@@ -132,19 +161,25 @@ function ErrorResult({
 
   return (
     <section className="result-shell error-result" role="alert" tabIndex={-1}>
-      <div className="result-kicker">Request failed</div>
-      <h2>{content.title}</h2>
-      <p>{content.body}</p>
-      {showCli ? (
-        <div className="cli-alternative">
-          <p>Use an authenticated CLI request</p>
-          <pre tabIndex={0}>
-            <code>
-              {targetKind === "repository" ? triageCliCommand(target) : cliCommand(target)}
-            </code>
-          </pre>
+      <div className="box-header">
+        <div className="box-header-main">
+          <h2>{content.title}</h2>
+          <span className="result-kicker">Request failed</span>
         </div>
-      ) : null}
+      </div>
+      <div className="box-body">
+        <p className="error-body">{content.body}</p>
+        {showCli ? (
+          <div className="cli-alternative">
+            <p>Use an authenticated CLI request</p>
+            <pre tabIndex={0}>
+              <code>
+                {targetKind === "repository" ? triageCliCommand(target) : cliCommand(target)}
+              </code>
+            </pre>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -168,38 +203,42 @@ function Install({ scan }: { scan: PublicScanResult }) {
 
   return (
     <section className="install" aria-labelledby="install-title">
-      <div>
-        <div className="result-kicker">Keep checking this repository</div>
-        <h2 id="install-title">Add the PR check</h2>
-        <p>Commit this workflow to run MergeWarden on future pull requests.</p>
+      <div className="box-header">
+        <div className="box-header-main">
+          <h2 id="install-title">Add the PR check</h2>
+          <span className="result-kicker">Keep checking this repository</span>
+        </div>
+        <div className="install-actions">
+          <button className="button button-secondary" type="button" onClick={copyWorkflow}>
+            Copy workflow
+          </button>
+          <a
+            className="button button-primary"
+            href={installUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            Open GitHub
+          </a>
+        </div>
       </div>
-      <div className="install-actions">
-        <button className="button button-secondary" type="button" onClick={copyWorkflow}>
-          Copy workflow
-        </button>
+      <div className="install-body">
+        <p>Commit this workflow to run MergeWarden on future pull requests.</p>
+        <p className="copy-status" aria-live="polite">
+          {copyStatus}
+        </p>
+        <pre className="workflow" tabIndex={0}>
+          <code>{installWorkflow}</code>
+        </pre>
         <a
-          className="button button-primary"
-          href={installUrl}
+          className="star-link"
+          href="https://github.com/sjh9714/mergewarden"
           target="_blank"
           rel="noreferrer noopener"
         >
-          Open GitHub
+          Useful result? Star MergeWarden on GitHub
         </a>
       </div>
-      <p className="copy-status" aria-live="polite">
-        {copyStatus}
-      </p>
-      <pre className="workflow" tabIndex={0}>
-        <code>{installWorkflow}</code>
-      </pre>
-      <a
-        className="star-link"
-        href="https://github.com/sjh9714/mergewarden"
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        Useful result? Star MergeWarden on GitHub
-      </a>
     </section>
   );
 }
@@ -212,18 +251,22 @@ function SuccessfulResult({ scan }: { scan: PublicScanResult }) {
   return (
     <div className="success-stack">
       <section className="result-shell" aria-live="polite" tabIndex={-1}>
-        <div className="result-kicker">Scan result</div>
-        <p className="result-context">
-          {scan.input.repo.owner}/{scan.input.repo.repo} PR {scan.target.number}
-        </p>
-        <h2>{complete && total === 0 ? passCopy.title : reviewHeading(total)}</h2>
+        <div className="box-header">
+          <div className="box-header-main">
+            <h2>{complete && total === 0 ? passCopy.title : reviewHeading(total)}</h2>
+            <span className="result-kicker">Scan result</span>
+          </div>
+          <p className="result-context">
+            {scan.input.repo.owner}/{scan.input.repo.repo} PR {scan.target.number}
+          </p>
+        </div>
         {!complete ? (
           <div className="incomplete" role="status">
             <h3>{incompleteCopy.title}</h3>
             <p>{incompleteCopy.body}</p>
           </div>
         ) : total === 0 ? (
-          <p>{passCopy.body}</p>
+          <p className="pass-body">{passCopy.body}</p>
         ) : null}
         {primary.map((finding) => (
           <FindingCard finding={finding} key={finding.findingId} />
@@ -336,26 +379,33 @@ export function App() {
   }, [state]);
 
   return (
-    <div className="site-shell">
-      <header className="site-header">
-        <a className="brand" href="./">
-          <span aria-hidden="true">MW</span>
-          MergeWarden
-        </a>
-        <a
-          className="header-link"
-          href="https://github.com/sjh9714/mergewarden"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          View source
-        </a>
-      </header>
+    <>
+      <div className="site-topbar">
+        <header className="site-header">
+          <a className="brand" href="./">
+            <span className="brand-mark" aria-hidden="true">
+              MW
+            </span>
+            <span>
+              MergeWarden <span className="brand-sub">/ review queue</span>
+            </span>
+          </a>
+          <div className="header-nav">
+            <a
+              className="header-link"
+              href="https://github.com/sjh9714/mergewarden"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              View source
+            </a>
+          </div>
+        </header>
+      </div>
 
-      <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <div className="eyebrow">Maintainer review queue</div>
+      <div className="site-shell">
+        <main className="workbench">
+          <section className="workbench-header" aria-labelledby="hero-title">
             <h1 id="hero-title">{queueCopy.title}</h1>
             <p className="lede">{queueCopy.body}</p>
             <form className="scan-form" onSubmit={submit} noValidate>
@@ -378,20 +428,22 @@ export function App() {
                   Review
                 </button>
               </div>
-              <p id="github-target-help" className="helper">
-                Repository URL or owner/repository. Pull request targets still run the detailed risk
-                scan.
-              </p>
+              <div className="form-meta">
+                <p id="github-target-help" className="helper">
+                  Repository URL or owner/repository. Pull request targets still run the detailed
+                  risk scan.
+                </p>
+                <ul className="boundaries" aria-label="Review queue boundaries">
+                  <li>Deterministic rules</li>
+                  <li>No code execution</li>
+                  <li>No data stored</li>
+                </ul>
+              </div>
               {state.kind === "error" && state.error === "invalid" ? (
                 <p className="inline-error">Enter a valid public repository or pull request.</p>
               ) : null}
             </form>
-            <ul className="boundaries" aria-label="Review queue boundaries">
-              <li>Deterministic rules</li>
-              <li>No code execution</li>
-              <li>No data stored</li>
-            </ul>
-          </div>
+          </section>
 
           <div ref={resultRef} tabIndex={-1} className="result-column">
             {state.kind === "idle" ? <ExampleQueue /> : null}
@@ -410,38 +462,38 @@ export function App() {
             ) : null}
             {state.kind === "pr-success" ? <SuccessfulResult scan={state.scan} /> : null}
           </div>
-        </section>
 
-        <section className="checks" aria-labelledby="checks-title">
-          <div>
-            <div className="eyebrow">Before code review</div>
-            <h2 id="checks-title">Review context, not a quality verdict</h2>
-          </div>
-          <ol className="check-list">
-            <li>
-              <span>01</span>
-              Missing issue links
-            </li>
-            <li>
-              <span>02</span>
-              Thin descriptions
-            </li>
-            <li>
-              <span>03</span>
-              Skipped pull request templates
-            </li>
-            <li>
-              <span>04</span>
-              Oversized changes
-            </li>
-          </ol>
-        </section>
-      </main>
+          <section className="checks" aria-labelledby="checks-title">
+            <div className="checks-header">
+              <h2 id="checks-title">Review context, not a quality verdict</h2>
+              <p className="checks-sub">Checked before code review</p>
+            </div>
+            <ol className="check-list">
+              <li>
+                <span>01</span>
+                Missing issue links
+              </li>
+              <li>
+                <span>02</span>
+                Thin descriptions
+              </li>
+              <li>
+                <span>03</span>
+                Skipped pull request templates
+              </li>
+              <li>
+                <span>04</span>
+                Oversized changes
+              </li>
+            </ol>
+          </section>
+        </main>
 
-      <footer>
-        <p>MergeWarden is open source and reads GitHub directly from your browser.</p>
-        <p>No scores, auto-close, or AI judgment.</p>
-      </footer>
-    </div>
+        <footer>
+          <p>MergeWarden is open source and reads GitHub directly from your browser.</p>
+          <p>No scores, auto-close, or AI judgment.</p>
+        </footer>
+      </div>
+    </>
   );
 }

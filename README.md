@@ -91,11 +91,14 @@ For an immutable install, pin the release commit SHA directly. MergeWarden does 
 
 ## Safety boundaries
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/trust-boundary-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/trust-boundary-light.png" />
-  <img alt="MergeWarden zero-checkout trust boundary and data isolation flow" src="docs/assets/trust-boundary-light.png" />
-</picture>
+```mermaid
+flowchart LR
+  PR["GitHub PR Metadata & Diff<br/>(untrusted head · read-only API)"] --> Fetch["Minimal Read-Only Fetch<br/>exact base commit policy & templates"]
+  subgraph Boundary["Zero-Checkout Trust Boundary"]
+    Fetch --> Rules["Deterministic Rule Engine<br/>no checkout · no code exec · no LLM"]
+  end
+  Rules --> Out["Review Queue & Actionable Findings<br/>explicit incomplete state on gaps"]
+```
 
 - **Direct browser access, zero telemetry**: The web app talks directly to the public GitHub API with no backend and stores nothing.
 - **Minimal read-only fetches**: The queue reads metadata and templates at each PR's exact base commit. The detailed scan reads only the files required by deterministic rules.

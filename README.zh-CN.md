@@ -91,11 +91,14 @@ jobs:
 
 ## 安全边界
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/trust-boundary-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/trust-boundary-light.png" />
-  <img alt="MergeWarden 零检出信任边界与数据隔离流程" src="docs/assets/trust-boundary-light.png" />
-</picture>
+```mermaid
+flowchart LR
+  PR["GitHub PR 元数据与 Diff<br/>(不可信 head · 只读 API)"] --> Fetch["最小化只读拉取<br/>准确 base commit 策略与模板"]
+  subgraph Boundary["零检出信任边界"]
+    Fetch --> Rules["确定性规则引擎<br/>不检出 · 不执行代码 · 无大模型"]
+  end
+  Rules --> Out["审查队列与可操作结果<br/>缺失证据显式标记不完整"]
+```
 
 - **浏览器直连，无遥测**：网页端直接访问公开 GitHub API，无后端且不保存任何目标数据。
 - **最小化只读拉取**：队列仅读取元数据及每个 PR 准确 base commit 上的模板；详细检查只读取触发规则所需文件。
